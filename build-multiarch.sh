@@ -42,9 +42,11 @@ buildah manifest create "$MANIFEST"
 
 buildah bud --arch arm64 --os linux --build-arg VERSION="$VERSION" --iidfile /tmp/iid-arm64 -f Dockerfile -t "$IMAGE:${TAGS[0]}-arm64" .
 buildah bud --arch amd64 --os linux --build-arg VERSION="$VERSION" --iidfile /tmp/iid-amd64 -f Dockerfile -t "$IMAGE:${TAGS[0]}-amd64" .
+buildah bud --arch arm --variant v7 --os linux --build-arg VERSION="$VERSION" --iidfile /tmp/iid-armv7 -f Dockerfile -t "$IMAGE:${TAGS[0]}-armv7" .
 
 buildah manifest add "$MANIFEST" --arch arm64 --os linux --variant v8 "$(cat /tmp/iid-arm64)"
 buildah manifest add "$MANIFEST" --arch amd64 --os linux "$(cat /tmp/iid-amd64)"
+buildah manifest add "$MANIFEST" --arch arm --os linux --variant v7 "$(cat /tmp/iid-armv7)"
 
 for tag in "${TAGS[@]}"; do
   buildah manifest push --all --format v2s2 "$MANIFEST" "docker://$IMAGE:$tag"
